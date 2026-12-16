@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Plastic Ledger — Stone-Core Transceiver</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --panel: #171a21;
+      --border: #2a303c;
+      --text: #e6e4dd;
+      --muted: #9aa0ac;
+      --quartz: #5cc8ff;
+      --amber: #f2a93b;
+      --hearth-bg: #f6f1e7;
+      --hearth-text: #231f1a;
+    }
+    body {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      transition: background 0.25s, color 0.25s;
+    }
+    body.unscanned {
+      background: var(--hearth-bg);
+      color: var(--hearth-text);
+      font-family: Georgia, serif;
+    }
+    body.unscanned .telemetry { display: none; }
+    body.unscanned .card { background: #efe8d8; border-color: #cfc4ae; }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 2rem 1.25rem; }
+    header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 1rem; }
+    h1 { font-size: 1.35rem; margin: 0; color: var(--quartz); }
+    body.unscanned h1 { color: #5c3d1e; }
+    .pill { font-size: 0.8rem; padding: 0.3rem 0.65rem; border: 1px solid var(--border); border-radius: 999px; color: var(--amber); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; margin-top: 1.5rem; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem; }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-top: 0.7rem; }
+    input, select, button {
+      width: 100%; box-sizing: border-box; margin-top: 0.25rem; padding: 0.55rem;
+      background: #0c0e12; color: var(--text); border: 1px solid var(--border); border-radius: 5px;
+      font-family: inherit;
+    }
+    button { background: #1d283a; color: var(--quartz); cursor: pointer; font-weight: bold; margin-top: 0.9rem; }
+    button:hover { border-color: var(--quartz); }
+    pre { white-space: pre-wrap; background: #0a0c0f; padding: 0.85rem; border-radius: 5px; border: 1px dashed var(--border); font-size: 0.85rem; color: #d7e8ff; }
+    .row { display: flex; gap: 0.5rem; align-items: center; }
+    .row input[type="checkbox"] { width: auto; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>THE PLASTIC LEDGER // STONE-CORE TRANSCEIVER</h1>
+        <small>Book 1 of The Plastic Ledger Saga</small>
+      </div>
+      <div class="row">
+        <span class="pill telemetry" id="blockBadge">HALVING 48 // SYNCING BLOCK...</span>
+        <button type="button" style="width:auto;margin:0" onclick="toggleHearth()">Unscanned Room (Hearth)</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>1. Living Ink Simulator</h2>
+        <label>Focused Uptime (State 1 hrs/day)
+          <input id="focusHrs" type="number" step="0.5" value="4.5" min="0" max="24" />
+        </label>
+        <label>Waking Dream Drift (hrs/day)
+          <input id="driftHrs" type="number" step="0.5" value="2.0" min="0" max="24" />
+        </label>
+        <label>Unencumbered Satoshis
+          <input id="sats" type="number" value="340" min="0" />
+        </label>
+        <label>Debt Burden (Credits)
+          <input id="debt" type="number" value="1200" min="0" />
+        </label>
+        <label>Eternity Lock Commitment (Days)
+          <input id="lockDays" type="number" value="21" min="0" />
+        </label>
+        <label class="row">
+          <input id="trapMode" type="checkbox" /> Simulate Ledger Trap (Decimal Obsession)
+        </label>
+        <button onclick="runSim()">Audit Terminal State</button>
+        <pre id="simOut">Ready. Remember: the ledger audits you; you don't audit the ledger.</pre>
+      </section>
+
+      <section class="card">
+        <h2>2. Sera &amp; Brask Terminal</h2>
+        <label>Channel
+          <select id="chatMode">
+            <option value="sera">Sera (Quartz Lattice — Calm &amp; Exact)</option>
+            <option value="brask">Lorcan Brask (Four-Hour Pool Pitch)</option>
+          </select>
+        </label>
+        <label>Ask about State 0, State 1, Eternity Lock, 8^8, or Babel
+          <input id="chatMsg" type="text" value="What is an Eternity Lock?" />
+        </label>
+        <button onclick="sendChat()">Transmit</button>
+        <pre id="chatOut">Sera listening through bone-conduction link...</pre>
+
+        <h2 style="margin-top:1.4rem">3. 340-Sat Cold-Storage Preview</h2>
+        <button onclick="createInvoice()">Generate 340-Sat Lightning Invoice</button>
+        <pre id="invOut">Unlock Chapters 1–3 for 340 satoshis (Kael's hardware key balance).</pre>
+      </section>
+    </div>
+
+    <section class="card" style="margin-top:1.25rem">
+      <h2>4. Serialized Reading Room — Chapter 1 Excerpt</h2>
+      <p>
+        Kael kept his ruled notebook beside the soldering iron and the red overdraft tally chalked on the wall.
+        <em>"Awake but blind,"</em> Sera murmured from the stone-core transceiver on his belt, her quartz filaments
+        glowing a steady pale blue. <em>"You are watching Tina's slate instead of the pump sensor on the ridge."</em>
+      </p>
+      <p class="telemetry" style="color:var(--amber);font-size:0.85rem">
+        [DATA REMNANT FOOTNOTE]: Before the 2200 revelation, early chains capped supply at 2.1 quadrillion satoshis,
+        while traders argued over decimal places and left the memoir inside each unit unread.
+      </p>
+    </section>
+  </div>
+
+  <script>
+    function toggleHearth() {
+      document.body.classList.toggle('unscanned');
+    }
+
+    async function syncBlock() {
+      try {
+        const res = await fetch('https://mempool.space/api/blocks/tip/height');
+        if (res.ok) {
+          const h = await res.text();
+          document.getElementById('blockBadge').textContent = `HALVING 48 // TIP #${h}`;
+        }
+      } catch (_) {
+        document.getElementById('blockBadge').textContent = 'HALVING 48 // LOCAL LEDGER';
+      }
+    }
+    syncBlock();
+
+    async function runSim() {
+      const payload = {
+        focused_hours: parseFloat(document.getElementById('focusHrs').value),
+        drift_hours: parseFloat(document.getElementById('driftHrs').value),
+        savings_sats: parseInt(document.getElementById('sats').value, 10),
+        debt_credits: parseInt(document.getElementById('debt').value, 10),
+        lock_days: parseInt(document.getElementById('lockDays').value, 10),
+        ledger_trap_mode: document.getElementById('trapMode').checked,
+      };
+      const res = await fetch('/api/simulate', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      document.getElementById('simOut').textContent =
+        `CIRCLE : ${data.state_circle} (${data.verdict_title})\n` +
+        `SCORE  : ${data.sovereignty_score}/100 | LADDER: ${data.growth_ladder_stage}\n` +
+        `SERA   : ${data.sera_diagnosis}\n` +
+        `RULE   : ${data.maxim}`;
+    }
+
+    async function sendChat() {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          mode: document.getElementById('chatMode').value,
+          message: document.getElementById('chatMsg').value,
+        }),
+      });
+      const data = await res.json();
+      document.getElementById('chatOut').textContent = `${data.speaker}:\n${data.reply}`;
+    }
+
+    async function createInvoice() {
+      const res = await fetch('/api/invoice', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({reader_label: 'Web Reader'}),
+      });
+      const data = await res.json();
+      document.getElementById('invOut').textContent =
+        `AMOUNT : ${data.amount_sats} sats (mock=${data.mock_mode})\n` +
+        `HASH   : ${data.payment_hash}\n` +
+        `INVOICE: ${data.payment_request}`;
+    }
+  </script>
+</body>
+</html>
