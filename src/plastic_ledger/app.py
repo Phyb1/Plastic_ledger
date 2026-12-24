@@ -1,3 +1,4 @@
+import hmac
 from pathlib import Path
 from fastapi import Depends, FastAPI, Header, HTTPException, status
 from fastapi.responses import HTMLResponse
@@ -26,7 +27,7 @@ WEB_DIR = Path(__file__).parent / "web"
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     cfg = settings or get_settings()
-    app = FastAPI(title="The Plastic Ledger Interactive Engine", version="0.1.0")
+    app = FastAPI(title="The Plastic Ledger Interactive Engine", version="0.1.0", docs_url=None if cfg.app_env == "production" else "/docs", redoc_url=None if cfg.app_env == "production" else "/redoc", openapi_url=None if cfg.app_env == "production" else "/openapi.json")
     gateway = LightningGateway(cfg)
     app.state.gateway = gateway
 
@@ -62,7 +63,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         x_webhook_secret: str = Header(default=""),
         gw: LightningGateway = Depends(get_gateway),
     ) -> dict[str, str | bool]:
-        if x_webhook_secret != cfg.lnbits_webhook_secret:
+        if not hmac.compare_digest(x_webhook_secret, cfg.lnbits_webhook_secret):
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Invalid webhook secret",
