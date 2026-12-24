@@ -1,4 +1,5 @@
 from functools import lru_cache
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -17,6 +18,15 @@ class Settings(BaseSettings):
     nostr_relays: str = "wss://relay.damus.io,wss://nos.lol"
     nostr_private_key_hex: str = ""
 
+    @model_validator(mode="after")
+    def _prod_secrets(self):
+        if self.app_env == "production" and (
+            len(self.secret_signing_key) < 32
+            or "change-me" in self.secret_signing_key
+            or len(self.lnbits_webhook_secret) < 16
+            or self.lnbits_webhook_secret == "local-dev-webhook-secret"):
+            raise ValueError("production secrets must be set")
+        return self
 
 @lru_cache
 def get_settings() -> Settings:

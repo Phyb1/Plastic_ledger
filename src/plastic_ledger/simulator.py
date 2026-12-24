@@ -27,7 +27,7 @@ def evaluate_terminal_state(payload: SimulationInput) -> SimulationResult:
     lock_bonus = min(35.0, (payload.lock_days ** 0.5) * 2.2)
 
     raw_score = (
-        (effective_focus * 7.5)
+        (effective_focus * 12.0)
         - (effective_drift * 5.0)
         - min(40.0, debt_ratio * 12.0)
         + lock_bonus
