@@ -8,8 +8,9 @@ def get_test_client() -> TestClient:
         secret_signing_key="unit-test-signing-key-32-bytes-long",
         lnbits_webhook_secret="test-webhook-secret",
         unlock_price_sats=340,
+        django_shared_secret="test-django-secret-32-bytes-long",
     )
-    return TestClient(create_app(settings))
+    return TestClient(create_app(settings), headers={"X-Service-Secret": "test-django-secret-32-bytes-long"})
 
 
 def test_index_serves_stone_core_transceiver():

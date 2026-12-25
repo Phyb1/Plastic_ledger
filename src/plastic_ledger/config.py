@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     secret_signing_key: str = "change-me-in-production-32-chars-min"
     unlock_price_sats: int = 340
     proof_of_read_passphrase: str = "UNDER-EVERY-RECORD-AN-OLDER-HAND"
+    django_shared_secret: str = ""
 
     lnbits_base_url: str = ""
     lnbits_api_key: str = ""
@@ -24,7 +25,8 @@ class Settings(BaseSettings):
             len(self.secret_signing_key) < 32
             or "change-me" in self.secret_signing_key
             or len(self.lnbits_webhook_secret) < 16
-            or self.lnbits_webhook_secret == "local-dev-webhook-secret"):
+            or self.lnbits_webhook_secret == "local-dev-webhook-secret"
+            or len(self.django_shared_secret) < 32):
             raise ValueError("production secrets must be set")
         return self
 

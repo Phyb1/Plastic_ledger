@@ -1,7 +1,7 @@
 import hmac
 from pathlib import Path
 from fastapi import Depends, FastAPI, Header, HTTPException, status
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 
 from plastic_ledger.chat_engine import generate_terminal_reply
 from plastic_ledger.config import Settings, get_settings
@@ -29,6 +29,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     cfg = settings or get_settings()
     app = FastAPI(title="The Plastic Ledger Interactive Engine", version="0.1.0", docs_url=None if cfg.app_env == "production" else "/docs", redoc_url=None if cfg.app_env == "production" else "/redoc", openapi_url=None if cfg.app_env == "production" else "/openapi.json")
     gateway = LightningGateway(cfg)
+
+    @app.middleware("http")
+    async def require_django(request, call_next):
+        if request.url.path != "/api/webhooks/lnbits" and cfg.django_shared_secret:
+            supplied = request.headers.get("x-service-secret", "")
+            if not hmac.compare_digest(supplied, cfg.django_shared_secret):
+                return JSONResponse(status_code=403, content={"detail": "Forbidden"})
+        return await call_next(request)
+
     app.state.gateway = gateway
 
     def get_gateway() -> LightningGateway:

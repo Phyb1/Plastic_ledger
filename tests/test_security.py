@@ -11,7 +11,7 @@ def test_production_hides_docs():
     s = Settings(_env_file=None, app_env="production",
         secret_signing_key="x" * 40,
         lnbits_webhook_secret="y" * 32,
-        proof_of_read_passphrase="z" * 24)
-    c = TestClient(create_app(s))
+        proof_of_read_passphrase="z" * 24, django_shared_secret="d" * 40)
+    c = TestClient(create_app(s), headers={"X-Service-Secret": "d" * 40})
     assert c.get("/docs").status_code == 404
     assert c.get("/openapi.json").status_code == 404
