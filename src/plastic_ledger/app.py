@@ -2,7 +2,9 @@ import hmac
 from pathlib import Path
 from fastapi import Depends, FastAPI, Header, HTTPException, status
 from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
+from plastic_ledger.chapters import CATALOG, get_chapter, read_chapter
 from plastic_ledger.chat_engine import generate_terminal_reply
 from plastic_ledger.config import Settings, get_settings
 from plastic_ledger.lightning import LightningGateway
@@ -38,6 +40,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 return JSONResponse(status_code=403, content={"detail": "Forbidden"})
         return await call_next(request)
 
+    app.mount("/static", StaticFiles(directory=WEB_DIR), name="static")
     app.state.gateway = gateway
 
     def get_gateway() -> LightningGateway:
@@ -97,6 +100,40 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "title": "The Plastic Ledger — Chapters 1 to 3 Unlocked",
             "passphrase_hint": "Look beneath the granite seam in Chapter 5.",
         }
+
+    @app.get("/api/chapters")
+    async def list_chapters() -> list[dict]:
+        return [{k: c[k] for k in ("slug", "title", "free")} for c in CATALOG]
+
+    @app.get("/api/chapters/{slug}")
+    async def read_chapter_endpoint(
+        slug: str,
+        x_payment_hash: str = Header(default=""),
+        x_unlock_token: str = Header(default=""),
+        gw: LightningGateway = Depends(get_gateway),
+    ) -> dict[str, str]:
+        chapter = get_chapter(slug)
+        if chapter is None:
+            raise HTTPException(status_code=404, detail="Chapter not found")
+        if not chapter["free"] and not gw.verify_unlock_token(x_payment_hash, x_unlock_token):
+            raise HTTPException(
+                status_code=status.HTTP_402_PAYMENT_REQUIRED,
+                detail="340-satoshi cold-storage key required to read Chapters 1-3.",
+            )
+        try:
+            body = read_chapter(cfg.manuscript_dir, chapter)
+        except FileNotFoundError:
+            raise HTTPException(status_code=503, detail="Manuscript unavailable")
+        return {"slug": slug, "title": chapter["title"], "markdown": body}
+
+    @app.get("/api/invoice/{payment_hash}/status")
+    async def invoice_status(
+        payment_hash: str,
+        gw: LightningGateway = Depends(get_gateway),
+    ) -> dict:
+        paid = gw.is_paid(payment_hash)
+        return {"paid": paid,
+                "unlock_token": gw.issue_unlock_token(payment_hash) if paid else None}
 
     @app.get("/api/ping/{handle}", response_model=PingBotReply)
     async def ping_handle(handle: str) -> PingBotReply:

@@ -11,6 +11,7 @@ class Settings(BaseSettings):
     unlock_price_sats: int = 340
     proof_of_read_passphrase: str = "UNDER-EVERY-RECORD-AN-OLDER-HAND"
     django_shared_secret: str = ""
+    manuscript_dir: str = "~/projects/satoshi_soul/01-plastic-ledger/manuscript"
 
     lnbits_base_url: str = ""
     lnbits_api_key: str = ""

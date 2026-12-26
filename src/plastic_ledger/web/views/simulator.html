@@ -1,0 +1,11 @@
+<section class="card">
+  <h2>Living Ink Simulator</h2>
+  <label>Focused Uptime (State 1 hrs/day)<input id="focusHrs" type="number" step="0.5" value="4.5" min="0" max="24"></label>
+  <label>Waking Dream Drift (hrs/day)<input id="driftHrs" type="number" step="0.5" value="2.0" min="0" max="24"></label>
+  <label>Unencumbered Satoshis<input id="sats" type="number" value="340" min="0"></label>
+  <label>Debt Burden (Credits)<input id="debt" type="number" value="1200" min="0"></label>
+  <label>Eternity Lock Commitment (Days)<input id="lockDays" type="number" value="21" min="0"></label>
+  <label class="row"><input id="trapMode" type="checkbox"> Simulate Ledger Trap (Decimal Obsession)</label>
+  <button onclick="runSim()">Audit Terminal State</button>
+  <pre id="simOut">Ready. Remember: the ledger audits you; you don't audit the ledger.</pre>
+</section>
