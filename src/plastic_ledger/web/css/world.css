@@ -14,7 +14,7 @@ label{display:block;font-size:.82rem;color:var(--muted);margin-top:.7rem}
 input,select,button{width:100%;margin-top:.25rem;padding:.6rem;background:#0c0e12;color:var(--text);border:1px solid var(--border);border-radius:6px;font-family:inherit}
 button{background:#1d283a;color:var(--quartz);cursor:pointer;font-weight:bold;margin-top:.9rem}
 button:hover{border-color:var(--quartz)}
-pre{white-space:pre-wrap;background:#0a0c0f;padding:.85rem;border-radius:6px;border:1px dashed var(--border);font-size:.85rem;color:#d7e8ff}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;background:#0a0c0f;padding:.85rem;border-radius:6px;border:1px dashed var(--border);font-size:.85rem;color:#d7e8ff}
 .row{display:flex;gap:.5rem;align-items:center}.row input[type=checkbox]{width:auto}
 nav.tabs{position:sticky;top:0;display:flex;background:var(--panel);border:1px solid var(--border);border-radius:10px;margin-top:1rem;z-index:10}
 nav.tabs button{flex:1;margin:0;border:0;border-radius:0;background:none;color:var(--muted);padding:.85rem .25rem;font-size:.85rem}
@@ -30,3 +30,7 @@ nav.tabs button.active{color:var(--quartz);border-bottom:2px solid var(--quartz)
 #reader blockquote{border-left:3px solid var(--amber);margin-left:0;padding-left:1rem;color:var(--muted)}
 .reader-tools{display:flex;gap:.5rem;flex-wrap:wrap}.reader-tools button{width:auto;flex:1}
 .chapter-btns{display:grid;gap:.5rem}.chapter-btns button{margin:0;text-align:left}
+
+html,body{overflow-x:hidden}
+.wrap{width:100%}
+.card{min-width:0}

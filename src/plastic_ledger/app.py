@@ -134,7 +134,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         payment_hash: str,
         gw: LightningGateway = Depends(get_gateway),
     ) -> dict:
-        paid = gw.is_paid(payment_hash)
+        paid = await gw.check_paid(payment_hash)
         return {"paid": paid,
                 "unlock_token": gw.issue_unlock_token(payment_hash) if paid else None}
 

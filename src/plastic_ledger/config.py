@@ -14,6 +14,8 @@ class Settings(BaseSettings):
     manuscript_dir: str = "~/projects/satoshi_soul/01-plastic-ledger/manuscript"
     subscribers_db: str = "~/projects/plastic_ledger/data/subscribers.db"
 
+    coinos_base_url: str = "https://coinos.io/api"
+    coinos_api_token: str = ""
     lnbits_base_url: str = ""
     lnbits_api_key: str = ""
     lnbits_webhook_secret: str = "local-dev-webhook-secret"

@@ -15,6 +15,21 @@ class LightningGateway:
 
     async def create_unlock_invoice(self, reader_label: str) -> InvoiceResponse:
         amount = self.settings.unlock_price_sats
+        if self.settings.coinos_api_token:
+            async with httpx.AsyncClient(timeout=10.0) as client:
+                resp = await client.post(
+                    f"{self.settings.coinos_base_url.rstrip('/')}/invoice",
+                    json={"invoice": {"type": "lightning", "amount": amount}},
+                    headers={"Authorization": f"Bearer {self.settings.coinos_api_token}"},
+                )
+            resp.raise_for_status()
+            data = resp.json()
+            return InvoiceResponse(
+                payment_hash=data["hash"],
+                payment_request=data["text"],
+                amount_sats=amount,
+                mock_mode=False,
+            )
         if not self.settings.lnbits_base_url or not self.settings.lnbits_api_key:
             payment_hash = hashlib.sha256(
                 f"{reader_label}:{secrets.token_hex(8)}".encode()
@@ -49,6 +64,27 @@ class LightningGateway:
     def mark_paid(self, payment_hash: str) -> str:
         self._paid_hashes.add(payment_hash)
         return self.issue_unlock_token(payment_hash)
+
+    async def check_paid(self, payment_hash: str) -> bool:
+        if self.is_paid(payment_hash):
+            return True
+        if not self.settings.coinos_api_token:
+            return False
+        try:
+            async with httpx.AsyncClient(timeout=10.0) as client:
+                resp = await client.get(
+                    f"{self.settings.coinos_base_url.rstrip('/')}/invoice/{payment_hash}",
+                    headers={"Authorization": f"Bearer {self.settings.coinos_api_token}"},
+                )
+            if resp.status_code != 200:
+                return False
+            data = resp.json()
+        except httpx.HTTPError:
+            return False
+        if int(data.get("received") or 0) >= self.settings.unlock_price_sats:
+            self.mark_paid(payment_hash)
+            return True
+        return False
 
     def is_paid(self, payment_hash: str) -> bool:
         return payment_hash in self._paid_hashes
