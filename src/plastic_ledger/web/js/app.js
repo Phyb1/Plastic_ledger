@@ -59,6 +59,10 @@ async function createInvoice(){
     body:JSON.stringify({reader_label:'Web Reader'})});
   const d=await res.json();
   invOut.textContent=`AMOUNT : ${d.amount_sats} sats (mock=${d.mock_mode})\nHASH   : ${d.payment_hash}\nINVOICE: ${d.payment_request}\nWaiting for payment...`;
+  document.getElementById('qrBox').innerHTML=
+    `<a href="lightning:${d.payment_request}"><img alt="Lightning invoice QR" style="max-width:260px;width:100%;background:#fff;border-radius:10px;padding:8px" src="api/qr?text=${encodeURIComponent(d.payment_request)}"></a>
+     <p class="telemetry">Scan, or tap the QR on mobile to open your wallet.</p>
+     <button onclick="navigator.clipboard.writeText('${d.payment_request}');this.textContent='Copied ✓'">Copy invoice</button>`;
   pollInvoice(d.payment_hash);
 }
 async function pollInvoice(hash){

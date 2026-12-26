@@ -1,5 +1,9 @@
 import hmac
+import io
 import re
+
+import segno
+from fastapi.responses import Response
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
@@ -137,6 +141,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         paid = await gw.check_paid(payment_hash)
         return {"paid": paid,
                 "unlock_token": gw.issue_unlock_token(payment_hash) if paid else None}
+
+    @app.get("/api/qr")
+    async def invoice_qr(text: str) -> Response:
+        if not re.fullmatch(r"ln(bc|tb)[a-z0-9]+", text):
+            raise HTTPException(status_code=422, detail="Not a Lightning invoice")
+        buf = io.BytesIO()
+        segno.make(text.upper(), error="m").save(buf, kind="svg", scale=6, border=2)
+        return Response(content=buf.getvalue(), media_type="image/svg+xml")
 
     @app.post("/api/subscribe")
     async def subscribe(payload: dict) -> dict:

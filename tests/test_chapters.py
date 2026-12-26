@@ -88,3 +88,9 @@ def test_subscribe_flow(client):
     r = client.post("/api/subscribe", json={"email": "reader@example.com"})
     assert r.json() == {"subscribed": True, "already": True}
     assert client.post("/api/subscribe", json={"email": "nope"}).status_code == 422
+
+def test_qr_endpoint(client):
+    r = client.get("/api/qr", params={"text": "lnbc3400n1ptest"})
+    assert r.status_code == 200
+    assert r.headers["content-type"].startswith("image/svg+xml")
+    assert client.get("/api/qr", params={"text": "hello"}).status_code == 422
