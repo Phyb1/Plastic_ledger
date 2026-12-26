@@ -21,7 +21,7 @@ function renderObjectives(){
 }
 async function loadViews(){
   for(const name of ['hearth','simulator','terminal','reader']){
-    const res=await fetch(`static/views/${name}.html`);
+    const res=await fetch(`static/views/${name}.html?v=5`,{cache:'no-store'});
     document.getElementById('view-'+name).innerHTML=await res.text();
   }
   renderObjectives(); loadChapters();

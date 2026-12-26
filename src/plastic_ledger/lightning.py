@@ -25,7 +25,7 @@ class LightningGateway:
             resp.raise_for_status()
             data = resp.json()
             return InvoiceResponse(
-                payment_hash=data["hash"],
+                payment_hash=data.get("paymentHash") or data["hash"],
                 payment_request=data["text"],
                 amount_sats=amount,
                 mock_mode=False,
