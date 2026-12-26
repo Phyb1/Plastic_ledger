@@ -1,4 +1,7 @@
 import hmac
+import re
+import sqlite3
+from datetime import datetime, timezone
 from pathlib import Path
 from fastapi import Depends, FastAPI, Header, HTTPException, status
 from fastapi.responses import HTMLResponse, JSONResponse
@@ -134,6 +137,22 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         paid = gw.is_paid(payment_hash)
         return {"paid": paid,
                 "unlock_token": gw.issue_unlock_token(payment_hash) if paid else None}
+
+    @app.post("/api/subscribe")
+    async def subscribe(payload: dict) -> dict:
+        email = str(payload.get("email", "")).strip().lower()
+        if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+            raise HTTPException(status_code=422, detail="Invalid email")
+        db = Path(cfg.subscribers_db).expanduser()
+        db.parent.mkdir(parents=True, exist_ok=True)
+        with sqlite3.connect(db) as conn:
+            conn.execute("CREATE TABLE IF NOT EXISTS subscribers "
+                         "(email TEXT PRIMARY KEY, created_at TEXT)")
+            cur = conn.execute(
+                "INSERT OR IGNORE INTO subscribers VALUES (?, ?)",
+                (email, datetime.now(timezone.utc).isoformat()))
+            already = cur.rowcount == 0
+        return {"subscribed": True, "already": already}
 
     @app.get("/api/ping/{handle}", response_model=PingBotReply)
     async def ping_handle(handle: str) -> PingBotReply:

@@ -17,6 +17,7 @@ def client(tmp_path):
         lnbits_webhook_secret="test-webhook-secret",
         django_shared_secret=SECRET,
         manuscript_dir=str(tmp_path),
+        subscribers_db=str(tmp_path / 'subs.db'),
     )
     return TestClient(create_app(settings), headers={"X-Service-Secret": SECRET})
 
@@ -80,3 +81,10 @@ def test_index_has_no_absolute_api_paths(client):
 def test_secret_gate_blocks_anonymous(client):
     anon = TestClient(client.app)
     assert anon.get("/api/chapters").status_code == 403
+
+def test_subscribe_flow(client):
+    r = client.post("/api/subscribe", json={"email": "Reader@Example.com"})
+    assert r.json() == {"subscribed": True, "already": False}
+    r = client.post("/api/subscribe", json={"email": "reader@example.com"})
+    assert r.json() == {"subscribed": True, "already": True}
+    assert client.post("/api/subscribe", json={"email": "nope"}).status_code == 422

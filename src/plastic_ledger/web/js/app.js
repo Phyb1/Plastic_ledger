@@ -3,6 +3,7 @@ const OBJECTIVES = [
   ['chat','Ask Sera or Brask a question'],
   ['read-prologue','Read the Prologue'],
   ['read-excerpt','Read the Chapter 1 excerpt'],
+  ['subscribe','Join the transmission list'],
   ['unlock','Unlock Chapters 1–3 (340 sats)'],
   ['finish-chapter-1','Finish Chapter 1'],
   ['finish-chapter-2','Finish Chapter 2'],
@@ -71,3 +72,13 @@ async function pollInvoice(hash){
   invOut.textContent+='\nStill unpaid. Generate a fresh invoice when ready.';
 }
 loadViews(); syncBlock();
+async function subscribe(){
+  const email=document.getElementById('subEmail').value.trim();
+  const res=await fetch('api/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({email})});
+  const d=await res.json();
+  document.getElementById('subOut').textContent=res.ok
+    ? (d.already ? 'Already on the list. The ledger remembers.' : '✓ Subscribed. Welcome to the valley.')
+    : 'That email looks invalid, check it and retry.';
+  if(res.ok) done('subscribe');
+}

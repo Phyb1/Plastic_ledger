@@ -17,16 +17,16 @@
       <button type="button" style="width:auto;margin:0" onclick="toggleHearth()">Unscanned Room (Hearth)</button>
     </header>
     <nav class="tabs">
-      <button data-view="hearth" class="active" onclick="showView('hearth')">🏠 Hearth</button>
+      <button data-view="reader" class="active" onclick="showView('reader')">📖 Reader</button>
+      <button data-view="hearth" onclick="showView('hearth')">🏠 Hearth</button>
       <button data-view="simulator" onclick="showView('simulator')">◉ Simulator</button>
       <button data-view="terminal" onclick="showView('terminal')">⌁ Terminal</button>
-      <button data-view="reader" onclick="showView('reader')">📖 Reader</button>
     </nav>
     <main>
-      <div id="view-hearth" class="view active"></div>
+      <div id="view-hearth" class="view"></div>
       <div id="view-simulator" class="view"></div>
       <div id="view-terminal" class="view"></div>
-      <div id="view-reader" class="view"></div>
+      <div id="view-reader" class="view active"></div>
     </main>
   </div>
   <script src="static/js/reader.js"></script>

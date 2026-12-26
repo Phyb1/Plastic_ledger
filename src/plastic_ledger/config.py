@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     proof_of_read_passphrase: str = "UNDER-EVERY-RECORD-AN-OLDER-HAND"
     django_shared_secret: str = ""
     manuscript_dir: str = "~/projects/satoshi_soul/01-plastic-ledger/manuscript"
+    subscribers_db: str = "~/projects/plastic_ledger/data/subscribers.db"
 
     lnbits_base_url: str = ""
     lnbits_api_key: str = ""
